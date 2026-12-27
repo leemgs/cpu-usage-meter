@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/repo-logo.svg" alt="cpu-usage-meter logo" width="100%">
+</p>
+
 # cpu-usage-meter
 CPU usage meter to generate a tab-separated file.
 
