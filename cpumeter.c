@@ -114,7 +114,8 @@ static int read_task_stat(const char *path, process_record *task)
 	int result = -1;
 
 	if (!fp) return -1;  /* process may have exited or be inaccessible */
-	if (getline(&line, &capacity, fp) >= 0)
+	/* The command field can contain literal newlines, so read to EOF. */
+	if (getdelim(&line, &capacity, '\0', fp) >= 0 && !ferror(fp))
 		result = parse_task_stat(line, task);
 	free(line);
 	fclose(fp);
@@ -261,8 +262,7 @@ void write_process_load(FILE *fp,int record,int process)
 			if (g_record_list[i].process_load[j].done) continue;
 			if (g_record_list[i].process_load[j].pid != pid) continue;
 			if (g_record_list[i].process_load[j].starttime != starttime) continue;
-			if (strcmp(g_record_list[i].process_load[j].comm, command_line) != 0)
-				continue;
+			/* A task may rename itself while keeping its PID and start time. */
 			workload = counter_delta(g_record_list[i].process_load[j].user, last_user)
 				+ counter_delta(g_record_list[i].process_load[j].system, last_system);
 			if (previous_present) fprintf(fp,"\t%lu",workload);
