@@ -5,12 +5,26 @@
 # cpu-usage-meter
 CPU usage meter to generate a tab-separated file.
 
-# How to use
+## Build and run
 ```bash
 make
-./cpumeter
+./cpumeter -o cpumeter.txt
+# Include thread entries (in addition to process totals)
+./cpumeter -t -o cpumeter-threads.txt
 ```
-# Screenshot
+Linux and a C compiler are required. By default, sampling uses 500 ms intervals for approximately 20 seconds. The output file contains elapsed seconds and per-interval CPU clock tick deltas, not precomputed percentages. The first sample is the baseline; missing samples are blank. Each snapshot tracks up to 256 process/thread entries and skips processes that exit before their stat file is read. Process names containing spaces or parentheses are handled, and PID reuse is separated via start time.
+
+## Regression tests
+
+```bash
+make clean
+make CFLAGS="-g -Wall -Wextra -Werror"
+make test CFLAGS="-g -Wall -Wextra -Werror"
+```
+
+Tests cover stat parsing, malformed records, nonnegative counter deltas, missing samples, and PID reuse. The tool requires no root privileges; it reads available procfs entries and writes the chosen local output file.
+
+## Screenshot
 ![CPU Load Graph with Excel](./image/screenshot_cpuload_graph.jpg)
 
 
